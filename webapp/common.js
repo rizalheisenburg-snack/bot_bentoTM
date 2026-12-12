@@ -2,13 +2,37 @@
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 
-const INIT_DATA = tg?.initData || "";
+let INIT_DATA = tg?.initData || "";
+let _devInitPromise = null;
+const _isLocalBrowser = !INIT_DATA && (location.hostname === "127.0.0.1" || location.hostname === "localhost");
+
+if (_isLocalBrowser && tg) {
+  tg.showAlert = msg => window.alert(msg);
+}
+
+async function ensureDevInitData() {
+  if (INIT_DATA || !_isLocalBrowser) return;
+  if (!_devInitPromise) {
+    const role = location.pathname.startsWith("/admin") ? "owner" : "customer";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2000);
+    _devInitPromise = fetch(`/dev/initdata?role=${role}`, { signal: ctrl.signal })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d?.initData) INIT_DATA = d.initData;
+      })
+      .catch(() => {
+        _devInitPromise = null;
+      })
+      .finally(() => clearTimeout(timer));
+  }
+  await _devInitPromise;
+}
 
 async function api(path, opts = {}) {
-  const res = await fetch(path, {
-    headers: { "Content-Type": "application/json", "X-Init-Data": INIT_DATA },
-    ...opts,
-  });
+  await ensureDevInitData();
+  const headers = { "Content-Type": "application/json", "X-Init-Data": INIT_DATA, ...(opts.headers || {}) };
+  const res = await fetch(path, { ...opts, headers });
   return res.json();
 }
 
