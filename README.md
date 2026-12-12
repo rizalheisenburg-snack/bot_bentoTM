@@ -85,7 +85,7 @@ A full-stack Point-of-Sale (POS) and digital ordering platform built as a **Tele
 ## Project Structure
 
 ```text
-bot_bentoTM-main/
+bot_bentoTM/
 ├── main.py                         # Entry point: HTTP/WS server, Telegram bot polling & reminder loop
 ├── server.py                       # aiohttp REST routes, /admin Kanban & /ws/admin + /ws/printer
 ├── owner_console.py                # Telegram bot commands & inline callback handlers
