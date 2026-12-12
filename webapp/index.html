@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Warteg JAGO MASAK</title>
+  <link rel="icon" href="img/jagomasak.jpg" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css?v=26" />
+</head>
+<body>
+
+<!-- ── LOADING ─────────────────────────────────────────────── -->
+<div id="loading" class="screen active">
+  <div class="loading-inner">
+    <div class="logo">☕</div>
+    <div class="loading-text">JAGO MASAK</div>
+    <div class="spinner"></div>
+  </div>
+</div>
+
+<!-- ── MENU ────────────────────────────────────────────────── -->
+<div id="screen-menu" class="screen">
+  <div class="menu-header">
+    <div class="topbar">
+      <span class="topbar-title">Resto JAGO MASAK TM</span>
+      <button class="icon-btn" id="btn-orders-icon">🧾 Pesananku</button>
+    </div>
+    <div id="closed-banner" class="closed-banner hidden">🌙 Warung lagi tutup — order belum bisa masuk dulu ya</div>
+    <div id="category-tabs" class="category-tabs"></div>
+  </div>
+  <div id="menu-list" class="menu-list"></div>
+  <button id="btn-cart" class="cart-fab hidden">
+    <span class="cart-fab-label">🛒 Keranjang · <span id="cart-count">0</span> item</span>
+    <span class="cart-total-fab" id="cart-total-fab"></span>
+  </button>
+</div>
+
+<!-- ── CART ─────────────────────────────────────────────────── -->
+<div id="screen-cart" class="screen">
+  <div class="topbar">
+    <button class="icon-btn back-btn" data-target="screen-menu">‹</button>
+    <span class="topbar-title" id="cart-title">Keranjang</span>
+  </div>
+  <div class="cart-scroll">
+  <div id="cart-items" class="cart-list"></div>
+  <div class="cart-add-more">
+    <button class="btn-secondary back-btn" data-target="screen-menu">+ Tambah Menu Lagi</button>
+  </div>
+  <div class="cart-footer">
+
+    <div id="cart-footer-normal">
+      <div class="address-section">
+        <div class="addr-row">
+          <span class="addr-label-inline">📍 Tujuan:</span>
+          <button id="btn-addr-pick" class="btn-addr-pick">KD ▾</button>
+        </div>
+        <div class="addr-picker hidden" id="addr-picker">
+          <div class="address-chips">
+            <button class="addr-chip active" data-addr="KD">KD</button>
+            <button class="addr-chip" data-addr="Hp Tower">Hp Tower</button>
+            <button class="addr-chip" data-addr="WON">WON</button>
+            <button class="addr-chip" data-addr="The Rich">The Rich</button>
+            <button class="addr-chip" data-addr="Hp Avenue">Hp Avenue</button>
+            <button class="addr-chip" data-addr="TM">TM</button>
+          </div>
+          <input id="addr-custom" class="addr-input" type="text" placeholder="Alamat lain (jarang diantar)..." />
+        </div>
+      </div>
+
+      <div class="delivery-section">
+        <div class="delivery-label">🚚 Metode Antar:</div>
+        <div class="delivery-method-row">
+          <button id="btn-delivery-internal" class="btn-delivery-method active" data-type="internal">🚴 Kurir Internal · Gratis</button>
+          <button id="btn-delivery-express" class="btn-delivery-method" data-type="express">🚀 Kurir Express · Estimasi <span id="express-fee-amount">-</span></button>
+        </div>
+        <div id="delivery-express-note" class="delivery-express-note hidden">
+          💰 Ongkos Kurir Express dibayar <strong>cash langsung ke kurir</strong> saat barang sampai (di luar pembayaran order ini).
+        </div>
+        <div id="delivery-express-cash-warning" class="delivery-warning hidden">
+          ⚠️ Kurir Express hanya tersedia untuk pembayaran ABA/Transfer.
+        </div>
+      </div>
+
+      <div class="note-row">
+        <textarea id="note-input" placeholder="Catatan untuk dapur (opsional)" rows="2"></textarea>
+      </div>
+    </div>
+
+    <div class="price-summary">
+      <div class="price-row total-row"><span>Total</span><span id="sum-total">0៛</span></div>
+      <div id="min-order-warning" class="min-order-warning hidden"></div>
+    </div>
+
+    <div id="pay-method-row" class="pay-method-row">
+      <button id="btn-pay-cash" class="btn-pay-method">💵 Cash</button>
+      <button id="btn-pay-aba" class="btn-pay-method aba">🏦 ABA</button>
+    </div>
+
+    <div id="edit-actions-row" class="pay-method-row hidden">
+      <button id="btn-edit-cancel" class="btn-pay-method">✕ Batal</button>
+      <button id="btn-edit-save" class="btn-pay-method aba">💾 Simpan Perubahan</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ── PRODUCT CUSTOMIZE ───────────────────────────────────────── -->
+<div id="screen-customize" class="screen">
+  <div class="topbar">
+    <button class="icon-btn back-btn" data-target="screen-menu">‹</button>
+    <span class="topbar-title" id="customize-title">Pilih Menu</span>
+  </div>
+  <div id="customize-body" class="customize-body"></div>
+  <div class="customize-footer">
+    <button id="btn-customize-submit" class="btn-pay-method aba" disabled>Tambah</button>
+  </div>
+</div>
+
+<!-- ── ORDER SUCCESS ────────────────────────────────────────── -->
+<div id="screen-success" class="screen">
+  <div class="success-inner">
+    <div class="success-icon">✅</div>
+    <h2>Pesanan Masuk!</h2>
+    <p>Order <strong id="success-order-id">#0</strong> sedang menunggu konfirmasi.</p>
+    <p class="success-total">Total: <strong id="success-total">0៛</strong></p>
+    <button id="btn-back-menu" class="btn-primary">Pesan Lagi</button>
+    <button id="btn-see-orders" class="btn-secondary">Lihat Pesanan Saya</button>
+  </div>
+</div>
+
+<!-- ── ORDERS LIST ──────────────────────────────────────────── -->
+<div id="screen-orders" class="screen">
+  <div class="topbar">
+    <button class="icon-btn back-btn" data-target="screen-menu">‹</button>
+    <span class="topbar-title">Pesanan Saya</span>
+  </div>
+  <div id="orders-list" class="orders-list"></div>
+</div>
+
+<!-- ── ORDER DETAIL ─────────────────────────────────────────── -->
+<div id="screen-order-detail" class="screen">
+  <div class="topbar">
+    <button class="icon-btn back-btn" data-target="screen-orders">‹</button>
+    <span class="topbar-title" id="detail-title">Order #0</span>
+  </div>
+  <div id="order-detail-body" class="order-detail-body"></div>
+</div>
+
+<script src="common.js?v=1"></script>
+<script src="app.js?v=28"></script>
+</body>
+</html>
